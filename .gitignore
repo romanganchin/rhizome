@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------
+# Secrets: never commit these. Commit *.example versions instead.
+# ---------------------------------------------------------------
+.pass/
+*.env
+.env
+.env.*
+!*.env.example
+secrets.yaml
+!secrets.example.yaml
+passwd
+*.passwd
+# Real runtime config for the wired-plant script (holds broker details)
+hub/wired-plant/config.yaml
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------
+# ESPHome build output (huge, machine-specific)
+# ---------------------------------------------------------------
+.esphome/
+nodes/esphome/.esphome/
+
+# ---------------------------------------------------------------
+# Home Assistant runtime files (database, logs, auth tokens, ...)
+# ---------------------------------------------------------------
+hub/homeassistant/config/
+
+# ---------------------------------------------------------------
+# Jekyll / GitHub Pages local builds
+# ---------------------------------------------------------------
+docs/_site/
+docs/.jekyll-cache/
+docs/.jekyll-metadata
+docs/.sass-cache/
+docs/Gemfile.lock
+docs/vendor/
+
+# ---------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------
+.DS_Store
+.vscode/
+.idea/
+.zed/
+*.swp
+
+# ---------------------------------------------------------------
+# Original phone photos: commit web-sized JPEG copies instead
+# (sips -s format jpeg -s formatOptions 80 -Z 1600 IN.HEIC --out out.jpg)
+# ---------------------------------------------------------------
+*.HEIC
+*.heic

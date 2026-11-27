@@ -1,0 +1,20 @@
+# Home Assistant Container for the Rhizome hub.
+# Start with:  docker compose up -d   (from this folder)
+
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    # Share the Pi's network stack instead of Docker's private one, so Home
+    # Assistant can reach Mosquitto on localhost and see mDNS/LAN devices.
+    network_mode: host
+    # Lets Home Assistant reach USB/Bluetooth hardware if we add any later.
+    privileged: true
+    environment:
+      - TZ=America/New_York
+    volumes:
+      # All of Home Assistant's state lives here (gitignored).
+      - ./config:/config
+      # D-Bus from the host, used by the Bluetooth integration.
+      - /run/dbus:/run/dbus:ro
+    restart: unless-stopped
