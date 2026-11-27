@@ -60,7 +60,7 @@ from the Mac.
 
 TODO: screenshot: Imager settings (blur the Wi-Fi details).
 
-![First SSH login]({{ "/assets/images/ssh_sucess.png" | relative_url }})
+![First SSH login]({{ "/assets/images/ssh_success.png" | relative_url }})
 
 ![The bare Raspberry Pi 5, sitting on its case box]({{ "/assets/images/pi5-bare.jpg" | relative_url }})
 

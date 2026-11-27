@@ -4,7 +4,7 @@
 Raspberry Pi hub over MQTT. Later, a ROS2 rover written in C++ reads the same
 topics, drives to the thirsty plant and waters it.
 
-📝 Blog: **https://TODO-github-username.github.io/rhizome/** (TODO: real link)
+📝 Blog: https://romanganchin.github.io/rhizome/
 
 ## Roadmap
 
@@ -114,17 +114,3 @@ rhizome/
 ├── nodes/esphome/        ESP32 plant-node template
 └── docs/                 the blog (GitHub Pages, Jekyll)
 ```
-
-## Secrets
-
-Nothing secret is committed. Real credentials live in gitignored files
-(`secrets.yaml`, `config.yaml`, `/etc/mosquitto/passwd`, `~/.config/rhizome/mqtt.env`)
-or in environment variables (`read -s MQTT_PASS && export MQTT_PASS`). Each
-folder has a `*.example` file to copy.
-
-## Blog / GitHub Pages
-
-The blog lives in [`docs/`](docs/). To publish it: on GitHub, go to
-**Settings → Pages → Build and deployment → Deploy from a branch → `main` →
-`/docs`** and save. Drafts in `docs/_drafts/` aren't published; move a post to
-`docs/_posts/YYYY-MM-DD-title.md` when it's ready.

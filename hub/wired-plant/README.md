@@ -50,7 +50,7 @@ ls /dev/spidev*                       # should list spidev0.0 and spidev0.1
 sudo apt install -y python3-gpiozero python3-lgpio python3-venv git
 
 # 3. Get the repo
-cd ~ && git clone https://github.com/<you>/rhizome.git    # TODO: real URL
+cd ~ && git clone https://github.com/romanganchin/rhizome.git
 cd ~/rhizome/hub/wired-plant
 
 # 4. Virtual environment. --system-site-packages lets it see the apt-installed
