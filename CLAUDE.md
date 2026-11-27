@@ -1,6 +1,4 @@
-# Rhizome: session brief for Phase 1 repo setup
-
-Paste this into a new session, or save it as `CLAUDE.md` in the repo root.
+# Rhizome: project context
 
 ## Project in one paragraph
 
@@ -101,43 +99,5 @@ rhizome/
 └── docs/                 GitHub Pages (Jekyll) blog
     ├── _config.yml, index.md, about.md
     ├── _drafts/          part-1-sensing-hub.md
-    └── assets/           images/, diagrams/
+    └── assets/           images/
 ```
-
-## Tasks for this session
-
-1. **Scaffold** the layout above, plus a `.gitignore` covering secrets, Python venvs and caches, ESPHome's `.esphome/` build folder, and Home Assistant's `config/` runtime files.
-2. **`README.md`:** what Rhizome is, the staged roadmap, an architecture diagram (Mermaid), the hardware list, the wiring table, the MQTT conventions, a quick-start linking to each folder's README, and a link to the blog.
-3. **`hub/mosquitto/`:** `rhizome.conf` (matching what's already deployed, see "Current state"), plus a README documenting the install, `mosquitto_passwd -c`, the `chown mosquitto:mosquitto` / `chmod 640` on the password file (and why), restart, and test steps using `mosquitto_sub -t 'rhizome/#' -v` and `mosquitto_pub` with `-P "$MQTT_PASS"`. Note the macOS Local Network permission gotcha.
-4. **`hub/homeassistant/`:** a `docker-compose.yml` with image `ghcr.io/home-assistant/home-assistant:stable`, `network_mode: host`, `privileged: true`, `TZ=America/New_York`, volumes `./config:/config` and `/run/dbus:/run/dbus:ro`, and `restart: unless-stopped`. The README covers the Docker install on the Pi (`get.docker.com`), first start, and adding the MQTT integration (broker `localhost`).
-5. **`hub/wired-plant/`:**
-   - `calibrate.py`: prints live raw readings from one channel or all 8 side by side (`--channels 0-7`), refreshing about once a second, to test sensors in bulk and capture dry and wet values.
-   - `wired_plant.py`: reads MCP3008 channel N (median of several samples), converts to percent using the config, publishes `moisture` and `moisture_raw`, sends the Home Assistant discovery message and birth/last-will status, reconnects on failure, logs to stdout, and handles `--once` and `--config PATH` flags.
-   - `config.example.yaml`: broker host, port, username and password (or the password from an environment variable), plant_id, channel, dry/wet values, and interval.
-   - A systemd unit, running as user `rhizome` from the repo's venv with `Restart=always`, plus `requirements.txt` and a README with setup steps.
-6. **`nodes/esphome/`:** a `plant-node.yaml` template using `substitutions` (plant_id, friendly name, dry/wet calibration) with Wi-Fi, MQTT (topic_prefix and explicit state topics per the conventions), OTA, logger, an ADC sensor on GPIO34 sampling every 5 minutes with a `calibrate_linear` + `clamp` filter for percent and a separate raw sensor, plus `secrets.example.yaml`. The README covers the first USB flash (`esphome run`, CP210x driver note, BOOT button tip), OTA updates afterwards, and calibration.
-7. **`docs/`:** a minimal Jekyll site for GitHub Pages (theme `minima`, `baseurl: /rhizome`), an `index.md` listing posts, and an `about.md`. Add a **draft** of post 1 in `_drafts/` using the outline below. Include a short note in the README on enabling Pages: Settings → Pages → Deploy from branch → `main` → `/docs`.
-
-**Done when:** no secrets are tracked; `python wired_plant.py --help` runs; `docker compose config` validates; the ESPHome YAML passes `esphome config` (with a filled-in local `secrets.yaml`); the README renders cleanly on GitHub.
-
-## Blog post 1 outline (draft in `_drafts/`)
-
-Working title: **"Rhizome, part 1: building a plant-sensing hub on a Raspberry Pi 5"**
-
-1. Why: the 4-stage robot vision, and why sensing comes first
-2. Parts list with costs, and why Pi 5 2GB/4GB over Pi 4 kits at 2026 prices. *[photo: flat lay of every part; MCP3008 next to a coin]*
-3. Headless Pi setup: Imager, Lite 64-bit, key-only SSH. Gotcha: **paste the key's contents, not its path**; the "host identification changed" warning after a re-flash. *[screenshots: Imager settings (blur Wi-Fi), first SSH prompt; photos: bare Pi, fan connector, finished case]*
-4. Networking basics with a fixed IP: subnet, gateway, DHCP, NAT, DNS vs mDNS, and how each maps to a cloud VPC. *[optional: AirPort reservation screenshot, MAC/IP blurred]*
-5. The MQTT backbone: why MQTT (and not Kafka) at the edge; topic design
-6. Wired test plant: why the Pi needs an ADC; MCP3008 wiring; calibration. *[photos: breadboard from above and at an angle; sensor in a pot]*
-7. Going wireless: the same plant as an ESP32/ESPHome node, same topic, unbroken history
-8. Home Assistant in Docker as the dashboard and alerts. *[screenshot: dashboard; phone showing a reading]*
-9. What's next: the robot reads the same topics through a C++ ROS2 bridge
-
-Leave `TODO` placeholders where photos and real numbers go.
-
-## Out of scope for this session
-
-ROS2 and the robot, the Kafka simulation, the watering module, Pi-hole, Rust. Don't scaffold those.
-
-

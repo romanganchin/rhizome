@@ -3,11 +3,8 @@
 # ---------------------------------------------------------------
 .pass/
 *.env
-.env
 .env.*
-!*.env.example
 secrets.yaml
-!secrets.example.yaml
 passwd
 *.passwd
 # Real runtime config for the wired-plant script (holds broker details)
@@ -20,15 +17,11 @@ hub/wired-plant/config.yaml
 venv/
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
 
 # ---------------------------------------------------------------
 # ESPHome build output (huge, machine-specific)
 # ---------------------------------------------------------------
 .esphome/
-nodes/esphome/.esphome/
 
 # ---------------------------------------------------------------
 # Home Assistant runtime files (database, logs, auth tokens, ...)
@@ -42,8 +35,6 @@ docs/_site/
 docs/.jekyll-cache/
 docs/.jekyll-metadata
 docs/.sass-cache/
-docs/Gemfile.lock
-docs/vendor/
 
 # ---------------------------------------------------------------
 # Editors and OS
