@@ -1,0 +1,4 @@
+# gpiozero and lgpio come from apt (python3-gpiozero python3-lgpio) and are
+# seen through a venv created with --system-site-packages.
+paho-mqtt>=2.0,<3
+PyYAML>=6.0

@@ -1,0 +1,25 @@
+# Jekyll config for the Rhizome blog (GitHub Pages builds this automatically).
+title: Rhizome
+description: >-
+  Building an autonomous plant-care robot in stages: sensing hub, ROS2 rover,
+  watering, and an arm.
+author: Roman Ganchin
+url: "https://romanganchin.github.io"
+baseurl: /rhizome
+
+theme: minima
+plugins:
+  - jekyll-feed
+
+permalink: /:year/:month/:day/:title/
+markdown: kramdown
+
+# GitHub Pages ships minima 2.5, which reads this key for the footer link.
+github_username: romanganchin
+
+# Keep the repo's non-blog files out of the site build.
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor

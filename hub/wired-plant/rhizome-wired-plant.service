@@ -1,0 +1,27 @@
+# systemd unit for the wired test plant.
+# Install:  sudo cp rhizome-wired-plant.service /etc/systemd/system/
+#           sudo systemctl daemon-reload
+#           sudo systemctl enable --now rhizome-wired-plant
+# Logs:     journalctl -u rhizome-wired-plant -f
+
+[Unit]
+Description=Rhizome wired plant (MCP3008 -> MQTT)
+# Start after the network and the broker are up.
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=rhizome
+# gpio and spi groups give access to /dev/gpiochip* and /dev/spidev*.
+SupplementaryGroups=gpio spi
+WorkingDirectory=/home/rhizome/rhizome/hub/wired-plant
+# Holds MQTT_PASS=...; mode 600, outside the repo. See README.md.
+EnvironmentFile=/home/rhizome/.config/rhizome/mqtt.env
+# Python output goes straight to the journal instead of being buffered.
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/rhizome/rhizome/hub/wired-plant/.venv/bin/python wired_plant.py --config config.yaml
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
