@@ -22,6 +22,8 @@ can drive to a plant is useless if it doesn't know which plant is thirsty.
 This stage is also useful on its own: by the end of it, my phone tells me
 when to water.
 
+![How the sensing layer fits together: sensors in pots, the Pi hub, and the dashboard]({{ "/assets/diagrams/sensing-overview.png" | relative_url }})
+
 TODO: one paragraph on the plants themselves and why I started this.
 
 ## Parts, and why a Pi 5
@@ -101,13 +103,54 @@ Topic design:
 
 ![mosquitto_pub and mosquitto_sub talking through the broker]({{ "/assets/images/pub_sub_works.png" | relative_url }})
 
+**Gotcha:** publishing from the Mac failed with a cryptic `Bad file
+descriptor`, while `nc` could reach port 1883 just fine. The cause was macOS's
+**Local Network** privacy permission: I'd clicked "Don't Allow" when my editor
+first asked, so programs run from its terminal couldn't reach anything on the
+LAN. System Settings → Privacy & Security → Local Network fixes it.
+
 ## A wired test plant
 
-TODO: why the Pi needs an ADC (no analog inputs); the MCP3008 over SPI;
-wiring at 3.3 V only; calibration (dry in air vs wet in water: TODO real
-numbers); median of 9 samples.
+The Raspberry Pi has no analog inputs: its GPIO pins only see "on" or "off".
+A capacitive soil sensor outputs a *voltage* that falls as the soil gets
+wetter, so something has to turn that voltage into a number. That's the job of
+the **MCP3008**, an 8-channel, 10-bit analog-to-digital converter (ADC) that
+talks to the Pi over **SPI**, a four-wire serial bus:
 
-TODO: photos: breadboard from above and at an angle; sensor in a pot.
+| MCP3008 pin | Pi pin | Job |
+|---|---|---|
+| 13 CLK | 23 (SCLK) | the clock that sets the pace |
+| 11 DIN | 19 (MOSI) | the Pi asks for a channel |
+| 12 DOUT | 21 (MISO) | the chip sends the reading back |
+| 10 CS | 24 (CE0) | "I'm talking to *you*" |
+
+Everything runs at **3.3 V**. The Pi's GPIO pins are 3.3 V only, and nothing
+goes near the two 5 V pins sitting right next to the 3.3 V one.
+
+![Breadboard wiring: Pi 5 → MCP3008 → soil sensor]({{ "/assets/diagrams/wiring-mcp3008.png" | relative_url }})
+
+![Raspberry Pi 40-pin header with the six pins used here highlighted]({{ "/assets/diagrams/gpio-pinout.png" | relative_url }})
+
+SPI is off by default on Raspberry Pi OS: `sudo raspi-config nonint do_spi 0`
+turns it on, and `/dev/spidev0.0` appears.
+
+![The wired setup: Pi 5 with the case open, the MCP3008 on a breadboard, and a sensor ready for calibration]({{ "/assets/images/wired-plant-setup.jpg" | relative_url }})
+
+**Calibration.** Every cheap capacitive sensor reads a little differently, so
+each one gets its own two numbers: *dry* (in air) and *wet* (in a glass of
+water). With the MCP3008's 0–1023 range at 3.3 V, my sensors read **in the
+800s dry** and **mid-400s to low 500s wet**, about 300+ steps of usable range.
+`calibrate.py` reads all eight channels at once, so a whole batch of sensors
+can be tested together; the ones that barely change between air and water
+get set aside.
+
+Moisture % is a straight line between those two points (dry = 0 %,
+wet = 100 %), clamped to 0–100. Water is wetter than any soil, so a
+freshly watered pot reads around 70–90 %, not 100 %. Each published reading is
+the median of 9 samples, which smooths out the ADC's jitter.
+
+TODO: photo or short clip of the reading dropping as the sensor goes into water.
+TODO: photo of the sensor in the pot.
 
 ## Going wireless
 
@@ -120,7 +163,18 @@ GPIO34 / ADC1 because ADC2 fights with Wi-Fi. 12-bit vs 10-bit raw values.
 TODO: Home Assistant Container in Docker, MQTT integration, discovery,
 an alert automation.
 
-TODO: screenshot: dashboard. Photo: phone showing a reading / notification.
+![The Hoya device in Home Assistant, created automatically from the MQTT discovery message]({{ "/assets/images/ha-hoya-device.png" | relative_url }})
+
+Nothing here was configured by hand: the device name, the "Plant moisture sensor
+by Rhizome" label and both sensors all come from the discovery message the
+Python script published. The sensors read **Unavailable** until the plant's
+`status` topic says `online`, which is the availability check doing its job.
+
+Once the plant reports `online` and sends a reading, the same page comes alive:
+
+![The Hoya device live: moisture 100 % with the raw reading below it]({{ "/assets/images/ha-hoya-live.png" | relative_url }})
+
+TODO: history graph after a day of readings. Photo: phone showing a reading / notification.
 
 ## What's next
 
