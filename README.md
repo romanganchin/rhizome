@@ -56,6 +56,8 @@ Assistant continues unbroken.
 **MCP3008 → Pi 5 (SPI0, CE0).** Everything runs at 3.3 V; nothing goes on
 the 5 V pins (2 and 4).
 
+![Breadboard wiring: Pi 5 → MCP3008 → soil sensor](docs/assets/diagrams/wiring-mcp3008.png)
+
 | MCP3008 pin | Connects to |
 |---|---|
 | 16 VDD, 15 VREF | 3.3V (Pi pin 1) via the + rail |
@@ -70,6 +72,8 @@ Sensor VCC → + rail (3.3V), sensor GND → − rail.
 
 **ESP32 node:** sensor VCC → 3V3, GND → GND, AOUT → **GPIO34** (an ADC1 pin;
 ADC2 pins don't work while Wi-Fi is on).
+
+![Wireless sensor nodes: how they connect and are powered](docs/assets/diagrams/wireless-nodes.png)
 
 **Calibration:** higher raw = drier. Each sensor gets its own *dry* (in air)
 and *wet* (in water) value; percent is a linear map from dry = 0 % to

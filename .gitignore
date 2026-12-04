@@ -46,8 +46,25 @@ docs/.sass-cache/
 *.swp
 
 # ---------------------------------------------------------------
-# Original phone photos: commit web-sized JPEG copies instead
-# (sips -s format jpeg -s formatOptions 80 -Z 1600 IN.HEIC --out out.jpg)
+# Images: hosted outside the repo (Google Cloud Storage / S3),
+# so none are committed. Matching is case-insensitive on macOS,
+# but uppercase variants are listed for Linux clones.
 # ---------------------------------------------------------------
-*.HEIC
+*.png
+*.PNG
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.gif
+*.webp
 *.heic
+*.HEIC
+
+# ---------------------------------------------------------------
+# Original phone videos: commit compressed MP4 copies (<10 MB) instead
+# (ffmpeg -i IN.MOV -vf "scale=1280:-2" -c:v libx264 -crf 28 -preset veryfast
+#  -an -movflags +faststart -map_metadata -1 docs/assets/videos/out.mp4)
+# ---------------------------------------------------------------
+*.MOV
+*.mov

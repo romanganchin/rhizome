@@ -55,6 +55,10 @@ mqtt:
     payload: offline
     retain: true
   on_connect:
+    # on_connect fires a moment before ESPHome marks MQTT as connected, and
+    # publishes sent then are silently dropped. Wait until it's ready.
+    - wait_until: mqtt.connected
+    - delay: 2s
     - mqtt.publish:
         topic: homeassistant/sensor/${plant_id}_moisture/config
         retain: true

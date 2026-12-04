@@ -4,14 +4,20 @@
 
 Rhizome is an autonomous plant-care robot built in stages. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases add a ROS2 mobile robot (C++) that reads the same MQTT topics through a bridge node, then a watering module and an arm. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
 
-## Current state (Nov 19, 2026)
+## Current state (Nov 27, 2026)
 
 **Hub: Raspberry Pi 5 (4GB)**, in the official case with a fan
 - Raspberry Pi OS Lite (64-bit), fully updated
 - Hostname `rhizome-hub`, user `rhizome`, key-only SSH from the Mac (`ssh rhizome@rhizome-hub.local`)
 - Static IP via DHCP reservation: `10.0.1.168`, on an Apple AirPort network (`10.0.1.0/24`, gateway `10.0.1.1`)
 - **Mosquitto is installed and working (Nov 21):** `/etc/mosquitto/conf.d/rhizome.conf` contains `listener 1883`, `allow_anonymous false` and `password_file /etc/mosquitto/passwd`; MQTT user `rhizome`; tested from the Pi itself and from the Mac (`10.0.1.168`)
-- Not installed yet: Docker, Home Assistant, SPI
+- **SPI enabled (Nov 27);** MCP3008 wired on the breadboard per the table below, sensors on CH0–CH3; `calibrate.py` verified on real hardware: dry readings in the 800s, wet mid-400s to low 500s
+- Repo cloned on the Pi at `~/rhizome`; wired-plant venv at `hub/wired-plant/.venv` (created with `--system-site-packages`)
+- Not done yet: real `config.yaml` + `~/.config/rhizome/mqtt.env`, `wired_plant.py` against the broker, the systemd service, Docker, Home Assistant
+
+**Repo:** https://github.com/romanganchin/rhizome (public), GitHub Pages blog at https://romanganchin.github.io/rhizome/ (Part 1 still in `docs/_drafts/`).
+
+**ROS 2 dev environment (Mac):** Ubuntu 24.04 ARM64 VM in UTM (QEMU, 8 GB, 6 cores, bridged on `en0`, display card `virtio-gpu-pci`), ROS 2 Jazzy desktop installed, turtlesim working. ROS 2 work is out of scope for this repo until Phase 2.
 
 **Parts on hand**
 - 3x ELEGOO ESP32 dev boards: classic ESP-WROOM-32, 30-pin, USB-C, CP2102 USB-serial, headers pre-soldered
