@@ -17,9 +17,11 @@ plant:
 
 # Raw MCP3008 readings (0-1023). Capture them with calibrate.py.
 # Higher raw = drier. dry maps to 0 %, wet maps to 100 %.
+# First batch (Nov 2026) read in the 800s dry and mid-400s to low 500s wet;
+# use the max/min that calibrate.py prints for YOUR sensor.
 calibration:
-  dry: 820               # TODO: sensor in air
-  wet: 400               # TODO: sensor in a glass of water
+  dry: 830               # highest reading in air
+  wet: 460               # lowest reading in a glass of water
 
 interval_seconds: 300    # publish every 5 minutes
 samples: 9               # readings per publish; the median is used

@@ -1,0 +1,120 @@
+# Rhizome plant node: Monstera (one capacitive soil sensor on a classic ESP32).
+# Made from plant-node.yaml; only the substitutions block (and, during
+# calibration, update_interval) differ.
+#
+# Plant notes: Monstera deliciosa. Water when the top few cm are dry; alert threshold to try: ~30-35 %.
+# (Thresholds are starting points for Home Assistant alerts; adjust by watching the plant.)
+#
+#   esphome config monstera.yaml   # validate
+#   esphome run monstera.yaml      # build + flash (USB first time, OTA after)
+
+substitutions:
+  plant_id: monstera                # lowercase-with-hyphens; part of every MQTT topic
+  friendly_name: Monstera          # shown in Home Assistant
+  # Raw ESP32 readings (0-4095, 12-bit). Higher = drier. See README.md.
+  dry_raw: "3300"                 # measured Dec 3: air 3254-3333 (typical ~3300)
+  wet_raw: "1100"                 # measured Dec 3: water to the line, settled 1085-1123 (2nd dip 1080-1110)
+
+esphome:
+  name: rhizome-${plant_id}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev                 # ELEGOO ESP-WROOM-32, 30-pin
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# Over-the-air updates: after the first USB flash, `esphome run` uploads over Wi-Fi.
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# MQTT instead of ESPHome's native API: every Rhizome publisher (Python
+# script, ESP32 nodes, later the ROS2 bridge) speaks the same protocol.
+mqtt:
+  broker: !secret mqtt_broker
+  port: 1883
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  topic_prefix: rhizome/plant/${plant_id}
+  # Don't stream logs to MQTT (would land on rhizome/plant/<id>/debug).
+  log_topic: null
+  # ESPHome's own discovery would create a *new* Home Assistant entity.
+  # Instead we publish the same discovery config as the wired script
+  # (same unique_id), so HA keeps one entity and its history continues.
+  discovery: false
+  birth_message:
+    topic: rhizome/plant/${plant_id}/status
+    payload: online
+    retain: true
+  will_message:
+    topic: rhizome/plant/${plant_id}/status
+    payload: offline
+    retain: true
+  on_connect:
+    # on_connect fires a moment before ESPHome marks MQTT as connected, and
+    # publishes sent then are silently dropped. Wait until it's ready.
+    - wait_until: mqtt.connected
+    - delay: 2s
+    - mqtt.publish:
+        topic: homeassistant/sensor/${plant_id}_moisture/config
+        retain: true
+        payload: >-
+          {"availability_topic":"rhizome/plant/${plant_id}/status",
+          "payload_available":"online","payload_not_available":"offline",
+          "state_class":"measurement",
+          "device":{"identifiers":["rhizome_${plant_id}"],"name":"${friendly_name}",
+          "manufacturer":"Rhizome","model":"Plant moisture sensor"},
+          "name":"Moisture","unique_id":"rhizome_${plant_id}_moisture",
+          "state_topic":"rhizome/plant/${plant_id}/moisture",
+          "unit_of_measurement":"%","device_class":"moisture"}
+    - mqtt.publish:
+        topic: homeassistant/sensor/${plant_id}_moisture_raw/config
+        retain: true
+        payload: >-
+          {"availability_topic":"rhizome/plant/${plant_id}/status",
+          "payload_available":"online","payload_not_available":"offline",
+          "state_class":"measurement",
+          "device":{"identifiers":["rhizome_${plant_id}"],"name":"${friendly_name}",
+          "manufacturer":"Rhizome","model":"Plant moisture sensor"},
+          "name":"Moisture raw","unique_id":"rhizome_${plant_id}_moisture_raw",
+          "state_topic":"rhizome/plant/${plant_id}/moisture_raw",
+          "entity_category":"diagnostic","icon":"mdi:sine-wave"}
+
+sensor:
+  # The raw reading. GPIO34 is on ADC1; ADC2 pins stop working when Wi-Fi is on.
+  - platform: adc
+    id: moisture_raw
+    name: Moisture raw
+    pin: GPIO34
+    raw: true                     # counts (0-4095), not volts
+    attenuation: 12db             # full 0-3.3 V range (called 11db in older ESPHome)
+    samples: 16                   # average several conversions per reading
+    update_interval: 5min
+    accuracy_decimals: 0
+    unit_of_measurement: ""        # raw counts, not volts (the adc default)
+    device_class: ""
+    state_topic: rhizome/plant/${plant_id}/moisture_raw
+
+  # Percent, derived from the raw sensor each time it updates.
+  - platform: copy
+    source_id: moisture_raw
+    id: moisture
+    name: Moisture
+    unit_of_measurement: "%"
+    device_class: moisture
+    state_class: measurement
+    accuracy_decimals: 1
+    state_topic: rhizome/plant/${plant_id}/moisture
+    filters:
+      - calibrate_linear:
+          - ${dry_raw} -> 0.0
+          - ${wet_raw} -> 100.0
+      - clamp:
+          min_value: 0
+          max_value: 100
