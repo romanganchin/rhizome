@@ -1,0 +1,47 @@
+# Home Assistant automation: phone alert when a plant needs water.
+#
+# How to use: Settings -> Automations & scenes -> Create automation ->
+# Create new automation -> (three-dot menu) Edit in YAML, paste this, save.
+# Replace notify.mobile_app_YOUR_PHONE with your own phone's notify action
+# (it appears after you log in to the Home Assistant app on the phone).
+#
+# How it works:
+# - One numeric_state trigger per plant, each with its own threshold.
+# - It fires when a plant CROSSES below its threshold and stays there for
+#   30 min, so one noisy reading can't set it off, and you get one alert per
+#   dry-out instead of a stream of them.
+# - Thresholds are starting points; adjust them by watching each plant.
+#
+# Testing: temporarily raise a threshold above the current reading and set
+# `for` to a few seconds. Then in Developer tools -> States, set the sensor to
+# a value ABOVE the threshold; the next real reading (within 5 min) crosses
+# it and fires the alert.
+
+alias: Plant needs water
+description: Notify when a plant's soil stays below its threshold for 30 min
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.monstera_moisture
+    below: 35
+    for: "00:30:00"
+  - trigger: numeric_state
+    entity_id: sensor.dracaena_moisture
+    below: 25
+    for: "00:30:00"
+  - trigger: numeric_state
+    entity_id: sensor.hoya_moisture
+    below: 30
+    for: "00:30:00"
+actions:
+  - action: notify.mobile_app_YOUR_PHONE   # replace YOUR_PHONE with your phone name, e.g. notify.mobile_app_my_iphone
+    data:
+      title: >-
+        🌱 Water the {{ trigger.to_state.attributes.friendly_name.split(' ')[0] }}
+      message: >-
+        Soil moisture is {{ trigger.to_state.state }}% (alert below
+        {{ trigger.below }}%). Below threshold since
+        {{ (now() - trigger.for).strftime('%-I:%M %p') }}.
+      data:
+        url: /history?entity_id={{ trigger.entity_id }}          # iPhone: tap opens the chart
+        clickAction: /history?entity_id={{ trigger.entity_id }}  # Android: same
+mode: queued
