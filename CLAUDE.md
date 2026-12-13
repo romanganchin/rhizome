@@ -2,7 +2,7 @@
 
 ## Project in one paragraph
 
-Rhizome is an autonomous plant-care robot built in stages. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases: **Phase 2** a ROS2 Jazzy mobile robot in C++ (Waveshare UGV02 base, RPLIDAR, its own Pi 5; the hub stays put) that reads the same MQTT topics through a C++ bridge node; **Phase 3** watering carried on the robot (peristaltic pump, reservoir, fixed nozzle boom, closed-loop dosing); **Phase 4** an arm with a wrist camera and Gemini vision to aim the nozzle at every pot. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
+Rhizome is an autonomous plant-care robot built in phases. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases: **Phase 2** a ROS2 Jazzy mobile robot in C++ (Waveshare UGV02 base, RPLIDAR, its own Pi 5; the hub stays put) that reads the same MQTT topics through a C++ bridge node; **Phase 3** watering carried on the robot (peristaltic pump, reservoir, fixed nozzle boom, closed-loop dosing); **Phase 4** an arm with a wrist camera and Gemini vision to aim the nozzle at every pot. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
 
 ## Current state (Nov 27, 2026)
 
@@ -15,7 +15,7 @@ Rhizome is an autonomous plant-care robot built in stages. **Phase 1 (this sessi
 - Repo cloned on the Pi at `~/rhizome`; wired-plant venv at `hub/wired-plant/.venv` (created with `--system-site-packages`)
 - Not done yet: real `config.yaml` + `~/.config/rhizome/mqtt.env`, `wired_plant.py` against the broker, the systemd service, Docker, Home Assistant
 
-**Repo:** https://github.com/romanganchin/rhizome (public), GitHub Pages blog at https://romanganchin.github.io/rhizome/ (Part 1 still in `docs/_drafts/`).
+**Repo:** https://github.com/romanganchin/rhizome (public), GitHub Pages blog at https://romanganchin.github.io/rhizome/ (Phase 1 posts, parts 1–3, still in `docs/_drafts/`).
 
 **ROS 2 dev environment (Mac):** Ubuntu 24.04 ARM64 VM in UTM (QEMU, 8 GB, 6 cores, bridged on `en0`, display card `virtio-gpu-pci`), ROS 2 Jazzy desktop installed, turtlesim working. ROS 2 work is out of scope for this repo until Phase 2.
 
@@ -104,6 +104,6 @@ rhizome/
 ├── nodes/esphome/        plant-node.yaml (template w/ substitutions), secrets.example.yaml, README.md
 └── docs/                 GitHub Pages (Jekyll) blog
     ├── _config.yml, index.md, about.md
-    ├── _drafts/          part-1-sensing-hub.md
+    ├── _drafts/          phase-1-part-{1,2,3}-*.md (one blog series per phase)
     └── assets/           images/
 ```

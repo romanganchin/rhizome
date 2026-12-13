@@ -1,0 +1,9 @@
+# Blog series, one per project phase. Posts join one with front matter:
+#   series: phase-1
+#   part: 2
+phase-1:
+  title: "Phase 1: Sensing"
+  parts:
+    - Design
+    - Wired setup
+    - Wireless and alerts

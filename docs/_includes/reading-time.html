@@ -1,0 +1,8 @@
+{%- comment -%}
+  Estimated reading time, from the post's word count at ~200 words a minute.
+  Usage at the top of a post: {% include reading-time.html %}
+{%- endcomment -%}
+{%- assign words = page.content | strip_html | number_of_words -%}
+{%- assign minutes = words | divided_by: 200 -%}
+{%- if minutes < 1 -%}{%- assign minutes = 1 -%}{%- endif -%}
+<p class="reading-time"><em>{{ minutes }} min read</em></p>

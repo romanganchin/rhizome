@@ -1,6 +1,6 @@
 # Rhizome
 
-**An autonomous plant-care robot, built in stages.** Soil sensors report to a
+**An autonomous plant-care robot, built in phases.** Soil sensors report to a
 Raspberry Pi hub over MQTT. Later, a ROS2 rover written in C++ reads the same
 topics, drives to the thirsty plant and waters it.
 
@@ -73,8 +73,6 @@ Sensor VCC → + rail (3.3V), sensor GND → − rail.
 
 **ESP32 node:** sensor VCC → 3V3, GND → GND, AOUT → **GPIO34** (an ADC1 pin;
 ADC2 pins don't work while Wi-Fi is on).
-
-![Wireless sensor nodes: how they connect and are powered](docs/assets/diagrams/wireless-nodes.png)
 
 **Calibration:** higher raw = drier. Each sensor gets its own *dry* (in air)
 and *wet* (in water) value; percent is a linear map from dry = 0 % to

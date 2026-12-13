@@ -35,6 +35,9 @@ docs/_site/
 docs/.jekyll-cache/
 docs/.jekyll-metadata
 docs/.sass-cache/
+# Bundler settings and gems installed into the project (bundle install --path vendor/bundle)
+docs/.bundle/
+docs/vendor/
 
 # ---------------------------------------------------------------
 # Editors and OS

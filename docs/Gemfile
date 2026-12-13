@@ -1,0 +1,17 @@
+# Local preview of the blog with the same Jekyll and plugins GitHub Pages uses.
+#   bundle install
+#   bundle exec jekyll serve --drafts --livereload   -> http://127.0.0.1:4000/rhizome/
+# GitHub Pages ignores this file; it builds the site on its own.
+source "https://rubygems.org"
+
+# Pinned: on a Ruby that's too new (4.x), Bundler otherwise falls back to an old
+# github-pages whose Liquid crashes with "undefined method 'tainted?'".
+# Needs Ruby 3.3: brew install ruby@3.3
+gem "github-pages", ">= 232", group: :jekyll_plugins
+
+# Libraries that newer Ruby versions no longer ship by default, but Jekyll 3 needs.
+gem "webrick"
+gem "csv"
+gem "base64"
+gem "bigdecimal"
+gem "logger"
