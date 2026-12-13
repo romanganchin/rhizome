@@ -10,16 +10,16 @@ topics, drives to the thirsty plant and waters it.
 
 | Phase | What | Status |
 |---|---|---|
-| **1. Sensing** | Moisture sensors → MQTT → Raspberry Pi hub → Home Assistant dashboard and alerts | 🚧 in progress |
-| 2. Mobility | ROS2 (C++) rover with an MQTT bridge node that reads the plant topics | planned |
-| 3. Watering | Pump and reservoir on the rover | planned |
-| 4. Manipulation | A small arm | planned |
+| **1. Sensing** | Moisture sensors → ESP32 nodes → MQTT → Raspberry Pi hub → Home Assistant dashboard and phone alerts | ✅ working, write-up in progress |
+| 2. Mobility | Waveshare UGV02 base with an RPLIDAR and its own Pi 5 (the hub stays put). C++ ROS2 Jazzy driver, SLAM map, Nav2 drives to a plant. A C++ bridge brings the plant topics into ROS2. Ends with a dry-run watering visit: the robot checks the plant's moisture and logs what it would pump (mock pump) | next |
+| 3. Watering | 12 V peristaltic pump and a 1–1.5 L reservoir ride on the robot, with a fixed nozzle boom, replacing Phase 2's mock pump. Closed-loop dosing: pump, soak, re-read the soil, stop at the target or a safety limit | planned |
+| 4. Manipulation | A 4-DOF arm replaces the boom so every plant is reachable, with a wrist camera and a vision model (Gemini) to line the nozzle up over each pot | planned |
 
 ## Architecture (Phase 1)
 
 ```mermaid
 flowchart LR
-    subgraph wired["Wired test plant"]
+    subgraph wired["Wired test plant (retired)"]
         S1[Capacitive sensor] --> ADC[MCP3008 ADC]
         ADC -- SPI --> PY[wired_plant.py]
     end
@@ -34,12 +34,13 @@ flowchart LR
     PY -- MQTT --> MQ
     ESP -- MQTT over Wi-Fi --> MQ
     HA --> PHONE[Phone alerts]
-    MQ -. later .-> ROS[C++ ROS2 bridge<br/>on the robot]
+    MQ -. Phase 2 .-> ROS[C++ ROS2 bridge<br/>on the robot]
 ```
 
-The test plant starts out wired through an MCP3008 on the Pi, then moves to an
-ESP32 node that publishes to **the same topic**, so its history in Home
-Assistant continues unbroken.
+The first plant was wired through an MCP3008 on the Pi as a test, then moved
+to an ESP32 node that publishes to **the same topic**, so its history in Home
+Assistant continued unbroken. Every plant is now an ESP32 node; there are no
+wired plants in the final setup.
 
 ## Hardware
 
@@ -104,7 +105,7 @@ this table.
 |---|---|---|
 | 1. MQTT broker | Pi | [`hub/mosquitto/`](hub/mosquitto/README.md) |
 | 2. Wired test plant | Pi | [`hub/wired-plant/`](hub/wired-plant/README.md) |
-| 3. Dashboard and alerts | Pi (Docker) | [`hub/homeassistant/`](hub/homeassistant/README.md) |
+| 3. Dashboard and alerts | Pi (Docker) | [`hub/homeassistant/`](hub/homeassistant/README.md), alert in [`automations/`](hub/homeassistant/automations/plant-needs-water.yaml) |
 | 4. Wireless nodes | Mac → ESP32 | [`nodes/esphome/`](nodes/esphome/README.md) |
 
 ## Repo layout
@@ -113,8 +114,9 @@ this table.
 rhizome/
 ├── hub/
 │   ├── mosquitto/        broker config (→ /etc/mosquitto/conf.d/)
-│   ├── homeassistant/    docker-compose.yml
-│   └── wired-plant/      MCP3008 → MQTT script, calibration tool, systemd unit
-├── nodes/esphome/        ESP32 plant-node template
+│   ├── homeassistant/    docker-compose.yml, automations/ (phone alert)
+│   └── wired-plant/      MCP3008 → MQTT test script (retired), calibration tool
+├── nodes/esphome/        ESP32 plant-node template + one file per plant
+├── tools/                webify-images.sh (small, metadata-free blog images)
 └── docs/                 the blog (GitHub Pages, Jekyll)
 ```

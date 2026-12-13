@@ -4,14 +4,18 @@ title: About
 permalink: /about/
 ---
 
-**Rhizome** is a plant-care robot built in four stages:
+**Rhizome** is a plant-care robot built in four phases:
 
-1. **Sensing:** soil moisture sensors report over MQTT to a Raspberry Pi 5
-   hub, with Home Assistant as the dashboard and alerts.
-2. **Mobility:** a ROS2 rover (C++) that reads the same MQTT topics through a
-   bridge node and drives to the plant that needs attention.
-3. **Watering:** a pump and reservoir on the rover.
-4. **Manipulation:** a small arm for the jobs a hose can't do.
+1. **Sensing:** soil moisture sensors on ESP32 nodes report over MQTT to a
+   Raspberry Pi 5 hub, with Home Assistant as the dashboard and phone alerts.
+2. **Mobility:** a ROS2 rover (C++) with a LiDAR and its own Pi 5 that maps
+   the room, reads the same MQTT topics through a bridge node, and drives to
+   the plant that needs attention, then does a dry run of watering it with
+   a pretend pump.
+3. **Watering:** the real pump and reservoir carried on the rover, dosing in
+   short pulses until the soil sensor says the plant has had enough.
+4. **Manipulation:** an arm with a camera, so a vision model can line the
+   nozzle up over any pot, including the ones on stands.
 
 I'm building it to learn embedded, networking and robotics properly, and to
 show the work, mistakes included.

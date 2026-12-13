@@ -2,7 +2,7 @@
 
 ## Project in one paragraph
 
-Rhizome is an autonomous plant-care robot built in stages. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases add a ROS2 mobile robot (C++) that reads the same MQTT topics through a bridge node, then a watering module and an arm. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
+Rhizome is an autonomous plant-care robot built in stages. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases: **Phase 2** a ROS2 Jazzy mobile robot in C++ (Waveshare UGV02 base, RPLIDAR, its own Pi 5; the hub stays put) that reads the same MQTT topics through a C++ bridge node; **Phase 3** watering carried on the robot (peristaltic pump, reservoir, fixed nozzle boom, closed-loop dosing); **Phase 4** an arm with a wrist camera and Gemini vision to aim the nozzle at every pot. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
 
 ## Current state (Nov 27, 2026)
 

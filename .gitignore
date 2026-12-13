@@ -46,20 +46,18 @@ docs/.sass-cache/
 *.swp
 
 # ---------------------------------------------------------------
-# Images: hosted outside the repo (Google Cloud Storage / S3),
-# so none are committed. Matching is case-insensitive on macOS,
-# but uppercase variants are listed for Linux clones.
+# Images: small web copies ARE committed (docs/assets/images/, aim for
+# <300 KB each, metadata stripped). Camera originals are NOT: git keeps
+# every version forever, so big files bloat every future clone.
+# Don't add *.JPG here: macOS matches case-insensitively, so it would
+# also hide the .jpg web copies.
 # ---------------------------------------------------------------
-*.png
-*.PNG
-*.jpg
-*.JPG
+IMG_*
 *.jpeg
 *.JPEG
-*.gif
-*.webp
 *.heic
 *.HEIC
+raw/
 
 # ---------------------------------------------------------------
 # Original phone videos: commit compressed MP4 copies (<10 MB) instead

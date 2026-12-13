@@ -10,16 +10,17 @@ tags: [raspberry-pi, mqtt, esphome, home-assistant]
 ## Why a robot needs eyes first
 
 Rhizome's end goal is a robot that looks after my plants on its own. It gets
-there in four stages:
+there in four phases:
 
 1. **Sensing:** every pot reports its soil moisture to a hub.
-2. **Mobility:** a ROS2 rover that knows which plant needs attention.
-3. **Watering:** a pump and reservoir on the rover.
-4. **Manipulation:** an arm.
+2. **Mobility:** a ROS2 rover that maps the room and drives to the plant that
+   needs attention.
+3. **Watering:** a pump and reservoir carried on the rover.
+4. **Manipulation:** an arm and a camera to aim the water at any pot.
 
 Sensing comes first because everything else depends on it. A robot that
 can drive to a plant is useless if it doesn't know which plant is thirsty.
-This stage is also useful on its own: by the end of it, my phone tells me
+This phase is also useful on its own: by the end of it, my phone tells me
 when to water.
 
 ![How the sensing layer fits together: sensors in pots, the Pi hub, and the dashboard]({{ "/assets/diagrams/sensing-overview.png" | relative_url }})
@@ -178,5 +179,9 @@ TODO: history graph after a day of readings. Photo: phone showing a reading / no
 
 ## What's next
 
-The robot will read these same topics through a C++ ROS2 bridge node: the
-sensors don't change at all. TODO: link to part 2.
+Phase 2 is the robot itself: a small six-wheeled base with a LiDAR and its
+own Pi 5, driven by ROS2 code I write in C++. It reads these same topics
+through a C++ bridge node, so the sensors don't change at all. The goal for
+part 2 is a short clip of it driving itself to a thirsty plant, checking the
+soil, and doing a dry run of watering it, with a pretend pump standing in for
+the real one until part 3. TODO: link to part 2.
