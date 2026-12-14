@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish soil moisture from one MCP3008 channel to MQTT.
 
-The wired test plant for Rhizome Phase 1. Every interval it:
+The wired test plant for Rhizome v0. Every interval it:
   1. reads the sensor several times and keeps the median (rejects spikes),
   2. converts the raw reading to a percentage using the calibration,
   3. publishes both to rhizome/plant/<plant_id>/moisture[_raw].

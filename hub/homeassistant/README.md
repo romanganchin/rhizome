@@ -45,7 +45,7 @@ The first start downloads about 1.5 GB and takes a few minutes. Home
 Assistant creates its files under `./config/`, which is gitignored because it
 holds the database and login tokens.
 
-Then open **http://rhizome-hub.local:8123** (or `http://10.0.1.168:8123`) on
+Then open **http://rhizome-hub.local:8123** (or `http://192.168.1.50:8123`) on
 the Mac and create the owner account.
 
 `restart: unless-stopped` means Docker starts it again after a crash or a
@@ -65,7 +65,7 @@ and the plant appears as a device without any YAML.
 To check the connection: Settings → Devices & services → MQTT → **Configure**
 → "Listen to a topic" → `rhizome/#`.
 
-## 4. Alerts (Phase 1, later)
+## 4. Alerts (v0, later)
 
 Install the Home Assistant Companion app on the phone and log in. A simple
 alert is an automation: *when* `sensor.<plant>_moisture` is below 25 for 1

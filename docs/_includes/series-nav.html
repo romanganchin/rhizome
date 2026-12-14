@@ -1,12 +1,12 @@
 {%- comment -%}
-  "Phase 1: Sensing · Part 2 of 3" plus links to every part in the series.
+  "Contents:" plus links to every part in the series (current part in bold).
   Parts listed in _data/series.yml link once their post exists.
   Usage at the top of a post: {% include series-nav.html %}
 {%- endcomment -%}
 {%- assign s = site.data.series[page.series] -%}
 {%- if s -%}
 <nav class="series-nav">
-  <em>{{ s.title }} · Part {{ page.part }} of {{ s.parts.size }}</em><br>
+  <em>Contents:</em>&nbsp;
   {%- assign in_series = site.posts | where: "series", page.series -%}
   {%- for name in s.parts -%}
     {%- assign n = forloop.index -%}

@@ -53,7 +53,7 @@ to MQTT. Watch from the Mac:
 
 ```bash
 read -s MQTT_PASS && export MQTT_PASS
-mosquitto_sub -h 10.0.1.168 -u rhizome -P "$MQTT_PASS" -t 'rhizome/#' -v
+mosquitto_sub -h 192.168.1.50 -u rhizome -P "$MQTT_PASS" -t 'rhizome/#' -v
 ```
 
 ## Updates over the air (OTA)

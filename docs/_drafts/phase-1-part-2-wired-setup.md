@@ -1,16 +1,19 @@
 ---
 layout: post
-title: "Phase 1 (2/3): A headless Pi, a message broker and one wired plant"
-series: phase-1
+title: "v0, part 2: A headless Pi, a message broker and one wired plant"
+series: v0
 part: 2
 description: "Setting up a Raspberry Pi 5 over SSH, giving it a fixed address, running Mosquitto, and wiring the first soil sensor through an MCP3008."
 tags: [raspberry-pi, networking, mqtt, electronics]
 ---
 
-{% include series-nav.html %}
 {% include reading-time.html %}
 
-<!-- DRAFT. Move to _posts/YYYY-MM-DD-phase-1-part-2-wired-setup.md to publish. -->
+**Table of contents**
+* TOC
+{:toc}
+
+<!-- DRAFT. Move to _posts/YYYY-MM-DD-v0-part-2-wired-setup.md to publish. -->
 
 TODO: one or two sentences linking back to part 1.
 
@@ -18,8 +21,6 @@ TODO: one or two sentences linking back to part 1.
 
 "Headless" means no monitor or keyboard: the Pi is set up entirely over SSH
 from the Mac.
-
-![The bare Raspberry Pi 5, sitting on its case box]({{ "/assets/images/pi5-bare.jpg" | relative_url }})
 
 ![The case laid out before assembly: base, lid, fan frame, heatsink, rubber feet and the Pi]({{ "/assets/images/pi5-case-parts.jpg" | relative_url }})
 
@@ -41,10 +42,10 @@ plugs into the 4-pin FAN header next to the USB ports.
 
 TODO: write this section. Points to cover:
 
-- **Subnet:** `10.0.1.0/24`, the 254 addresses on my home network.
-- **Gateway:** `10.0.1.1`, the router, the way out to the internet.
+- **Subnet:** `192.168.1.0/24`, the 254 addresses on my home network.
+- **Gateway:** `192.168.1.1`, the router, the way out to the internet.
 - **DHCP:** the router hands out addresses; a *reservation* ties the Pi's MAC
-  address to `10.0.1.168` so it never changes.
+  address to `192.168.1.50` so it never changes.
 - **NAT:** many private addresses share one public IP.
 - **DNS vs mDNS:** `rhizome-hub.local` resolves on the LAN without a DNS server.
 - How each maps to a cloud VPC: subnets, route tables, NAT gateway, private DNS.
@@ -63,7 +64,7 @@ sudo apt install mosquitto mosquitto-clients
 sudo mosquitto_passwd -c /etc/mosquitto/passwd rhizome
 ```
 
-By default, Mosquitto 2 only accepts connections from the Pi itself [1]. One small
+By default, Mosquitto 2 only accepts connections from the Pi itself [[1]](#ref-1). One small
 file in `/etc/mosquitto/conf.d/` opens it to the home network, with a password
 required:
 
@@ -94,7 +95,7 @@ The Raspberry Pi has no analog inputs: its GPIO pins only see "on" or "off".
 A capacitive soil sensor outputs a *voltage* that falls as the soil gets
 wetter, so something has to turn that voltage into a number. That's the job of
 the **MCP3008**, an 8-channel, 10-bit analog-to-digital converter (ADC) that
-talks to the Pi over **SPI**, a four-wire serial bus [2]:
+talks to the Pi over **SPI**, a four-wire serial bus [[2]](#ref-2):
 
 | MCP3008 pin | Pi pin | Job |
 |---|---|---|
@@ -103,17 +104,15 @@ talks to the Pi over **SPI**, a four-wire serial bus [2]:
 | 12 DOUT | 21 (MISO) | the chip sends the reading back |
 | 10 CS | 24 (CE0) | "I'm talking to *you*" |
 
-Everything runs at **3.3 V**. The Pi's GPIO pins are 3.3 V only [3], and nothing
+Everything runs at **3.3 V**. The Pi's GPIO pins are 3.3 V only [[3]](#ref-3), and nothing
 goes near the two 5 V pins sitting right next to the 3.3 V one.
 
 ![Breadboard wiring: Pi 5 → MCP3008 → soil sensor]({{ "/assets/diagrams/wiring-mcp3008.png" | relative_url }})
 
 ![Raspberry Pi 40-pin header with the six pins used here highlighted]({{ "/assets/diagrams/gpio-pinout.png" | relative_url }})
 
-SPI is off by default on Raspberry Pi OS [4]: `sudo raspi-config nonint do_spi 0`
+SPI is off by default on Raspberry Pi OS [[4]](#ref-4): `sudo raspi-config nonint do_spi 0`
 turns it on, and `/dev/spidev0.0` appears.
-
-![The wired setup: Pi 5 with the case open, the MCP3008 on a breadboard, and a sensor ready for calibration]({{ "/assets/images/wired-plant-setup.jpg" | relative_url }})
 
 **Calibration.** Every cheap capacitive sensor reads a little differently, so
 each one gets its own two numbers: *dry* (in air) and *wet* (in a glass of
@@ -151,7 +150,7 @@ as the dashboard, and the first alert on my phone. TODO: link to part 3.
 
 ## References
 
-1. Eclipse Mosquitto, "Migrating from 1.x to 2.0." <https://mosquitto.org/documentation/migrating-to-2-0/>
-2. Microchip Technology, "MCP3008" product page and datasheet. <https://www.microchip.com/en-us/product/MCP3008>
-3. Raspberry Pi Ltd, "Raspberry Pi hardware: GPIO." <https://www.raspberrypi.com/documentation/computers/raspberry-pi.html>
-4. SparkFun, "Raspberry Pi SPI and I2C Tutorial: SPI on Pi." <https://learn.sparkfun.com/tutorials/raspberry-pi-spi-and-i2c-tutorial/spi-on-pi>
+1. {:#ref-1} Eclipse Mosquitto, "Migrating from 1.x to 2.0." <https://mosquitto.org/documentation/migrating-to-2-0/>
+2. {:#ref-2} Microchip Technology, "MCP3008" product page and datasheet. <https://www.microchip.com/en-us/product/MCP3008>
+3. {:#ref-3} Raspberry Pi Ltd, "Raspberry Pi hardware: GPIO." <https://www.raspberrypi.com/documentation/computers/raspberry-pi.html>
+4. {:#ref-4} SparkFun, "Raspberry Pi SPI and I2C Tutorial: SPI on Pi." <https://learn.sparkfun.com/tutorials/raspberry-pi-spi-and-i2c-tutorial/spi-on-pi>

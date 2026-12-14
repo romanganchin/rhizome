@@ -1,16 +1,19 @@
 ---
 layout: post
-title: "Phase 1 (3/3): Wireless sensor nodes and a phone that tells me to water"
-series: phase-1
+title: "v0, part 3: Wireless sensor nodes and a phone that tells me to water"
+series: v0
 part: 3
 description: "ESP32 sensor nodes over Wi-Fi, Home Assistant as the dashboard, phone alerts, and what ten days of soil data showed."
 tags: [esp32, esphome, mqtt, home-assistant]
 ---
 
-{% include series-nav.html %}
 {% include reading-time.html %}
 
-<!-- DRAFT. Move to _posts/YYYY-MM-DD-phase-1-part-3-wireless-and-alerts.md to publish. -->
+**Table of contents**
+* TOC
+{:toc}
+
+<!-- DRAFT. Move to _posts/YYYY-MM-DD-v0-part-3-wireless-and-alerts.md to publish. -->
 
 TODO: one or two sentences linking back to part 2.
 
@@ -25,7 +28,7 @@ pot; flashed once over USB, then updated over Wi-Fi.
 Each node is one YAML file built from a shared template: the plant's name,
 its two calibration numbers, and how often to report (every 5 minutes).
 The sensor goes on **GPIO34**, because the ESP32's other group of analog pins
-(ADC2) stops working while Wi-Fi is on [1]. The ESP32 reads 0–4095 [1] instead of the
+(ADC2) stops working while Wi-Fi is on [[1]](#ref-1). The ESP32 reads 0–4095 [[1]](#ref-1) instead of the
 MCP3008's 0–1023, so each sensor is calibrated again: the monstera's reads
 about 3300 in air and 1100 in water.
 
@@ -36,7 +39,7 @@ about 3300 in air and 1100 in water.
 
 **The bug that taught me the most.** The second node connected fine, but never
 showed up in Home Assistant. Its "here I am" message (Home Assistant calls it
-*discovery* [2]) was sent the instant the node connected, a moment before the
+*discovery* [[2]](#ref-2)) was sent the instant the node connected, a moment before the
 connection was actually ready, and was silently dropped. The fix was two lines:
 wait until the connection reports ready, then 2 more seconds, then announce.
 TODO: a sentence on how you found it (subscribing to the topic and seeing
@@ -51,14 +54,14 @@ TODO: Home Assistant Container in Docker on the Pi, connected to the broker.
 Nothing here was configured by hand: the device name, the "Plant moisture sensor
 by Rhizome" label and both sensors all come from the discovery message. The
 sensors read **Unavailable** until the plant's `status` topic says `online`,
-which is the availability check doing its job [2].
+which is the availability check doing its job [[2]](#ref-2).
 
 Once the plant reports `online` and sends a reading, the same page comes alive:
 
 ![The Hoya device live: moisture 100 % with the raw reading below it]({{ "/assets/images/ha-hoya-live.png" | relative_url }})
 
 The alert is one Home Assistant automation for all plants: when a plant's
-moisture **crosses** below its own threshold [3] and stays there for 30 minutes,
+moisture **crosses** below its own threshold [[3]](#ref-3) and stays there for 30 minutes,
 send a notification to my phone. Each plant gets its own threshold (the hoya
 at 30 %, the dracaena at 25 %), and the 30-minute wait stops one noisy reading
 from setting it off.
@@ -91,11 +94,7 @@ path a real sensor takes.
 
 ## What I planned vs. what I built
 
-These are my two planning sketches from the first week:
-
-![My first plan: three sensors wired to an MCP3008 on a Raspberry Pi, a Python script saving readings to SQLite, and a hand-built dashboard]({{ "/assets/diagrams/sensing-overview.png" | relative_url }})
-
-![My second plan: ESP32-C3 nodes in each pot sending readings over Wi-Fi to the Pi, still saving to SQLite with a FastAPI dashboard]({{ "/assets/diagrams/wireless-nodes.png" | relative_url }})
+Part 1 showed my planning sketches from the first week. Here's how those plans compare to what I actually built:
 
 | | First plans | What I built |
 |---|---|---|
@@ -113,15 +112,15 @@ matter.
 
 ## Next: the robot
 
-Phase 2 is the robot itself: a small six-wheeled base with a LiDAR and its
+v1 is the robot itself: a small six-wheeled base with a LiDAR and its
 own Pi 5, driven by ROS2 code I write in C++. It reads these same topics
 through a C++ bridge node, so the sensors don't change at all. The goal for
-the first Phase 2 post is a short clip of it driving itself to a thirsty plant, checking the
+the first v1 post is a short clip of it driving itself to a thirsty plant, checking the
 soil, and doing a dry run of watering it, with a pretend pump standing in for
-the real one until the watering phase. 
+the real one until v2. 
 
 ## References
 
-1. Espressif Systems, "ESP-IDF Programming Guide: Analog to Digital Converter (ESP32)." <https://docs.espressif.com/projects/esp-idf/en/v4.3-beta3/esp32/api-reference/peripherals/adc.html>
-2. Home Assistant, "MQTT Sensor" (discovery and availability). <https://www.home-assistant.io/integrations/sensor.mqtt/>
-3. Home Assistant, "Numeric state crossed threshold" trigger. <https://www.home-assistant.io/triggers/numeric_state/>
+1. {:#ref-1} Espressif Systems, "ESP-IDF Programming Guide: Analog to Digital Converter (ESP32)." <https://docs.espressif.com/projects/esp-idf/en/v4.3-beta3/esp32/api-reference/peripherals/adc.html>
+2. {:#ref-2} Home Assistant, "MQTT Sensor" (discovery and availability). <https://www.home-assistant.io/integrations/sensor.mqtt/>
+3. {:#ref-3} Home Assistant, "Numeric state crossed threshold" trigger. <https://www.home-assistant.io/triggers/numeric_state/>

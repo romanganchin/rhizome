@@ -1,7 +1,7 @@
 # Jekyll config for the Rhizome blog (GitHub Pages builds this automatically).
 title: Rhizome
 description: >-
-  Building an autonomous plant-care robot in phases: sensing hub, ROS2 rover,
+  Building an autonomous plant-care robot in versions: sensing hub, ROS2 rover,
   watering, and an arm.
 author: Roman Ganchin
 url: "https://romanganchin.github.io"

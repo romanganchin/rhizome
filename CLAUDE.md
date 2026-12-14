@@ -2,22 +2,22 @@
 
 ## Project in one paragraph
 
-Rhizome is an autonomous plant-care robot built in phases. **Phase 1 (this session's scope) is sensing.** Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later phases: **Phase 2** a ROS2 Jazzy mobile robot in C++ (Waveshare UGV02 base, RPLIDAR, its own Pi 5; the hub stays put) that reads the same MQTT topics through a C++ bridge node; **Phase 3** watering carried on the robot (peristaltic pump, reservoir, fixed nozzle boom, closed-loop dosing); **Phase 4** an arm with a wrist camera and Gemini vision to aim the nozzle at every pot. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
+Rhizome is an autonomous plant-care robot built in versions. **v0 (this session's scope) is sensing:** the sensors collect data and send a notification, and Roman is the robot that waters the plants. Soil moisture readings travel from plant pots to a Raspberry Pi hub over MQTT, and Home Assistant shows them and sends alerts. Later versions: **v1** a ROS2 Jazzy mobile robot in C++ (Waveshare UGV02 base, RPLIDAR, its own Pi 5; the hub stays put) that reads the same MQTT topics through a C++ bridge node; **v2** watering carried on the robot (peristaltic pump, reservoir, fixed nozzle boom, closed-loop dosing); **v3** an arm with a wrist camera and Gemini vision to aim the nozzle at every pot. The repo also hosts the project blog on GitHub Pages. The goal is a portfolio piece for C++/ROS2/systems interviews by March 2027, so code should be clean, small and well-commented, and the README should read well.
 
 ## Current state (Nov 27, 2026)
 
 **Hub: Raspberry Pi 5 (4GB)**, in the official case with a fan
 - Raspberry Pi OS Lite (64-bit), fully updated
 - Hostname `rhizome-hub`, user `rhizome`, key-only SSH from the Mac (`ssh rhizome@rhizome-hub.local`)
-- Static IP via DHCP reservation: `10.0.1.168`, on an Apple AirPort network (`10.0.1.0/24`, gateway `10.0.1.1`)
-- **Mosquitto is installed and working (Nov 21):** `/etc/mosquitto/conf.d/rhizome.conf` contains `listener 1883`, `allow_anonymous false` and `password_file /etc/mosquitto/passwd`; MQTT user `rhizome`; tested from the Pi itself and from the Mac (`10.0.1.168`)
+- Static IP via DHCP reservation, on an Apple AirPort network. **The repo and blog use `192.168.1.50` (subnet `192.168.1.0/24`, gateway `192.168.1.1`) as a stand-in;** the real address is in `nodes/esphome/secrets.yaml` (gitignored), and `rhizome-hub.local` always works
+- **Mosquitto is installed and working (Nov 21):** `/etc/mosquitto/conf.d/rhizome.conf` contains `listener 1883`, `allow_anonymous false` and `password_file /etc/mosquitto/passwd`; MQTT user `rhizome`; tested from the Pi itself and from the Mac (`192.168.1.50`)
 - **SPI enabled (Nov 27);** MCP3008 wired on the breadboard per the table below, sensors on CH0–CH3; `calibrate.py` verified on real hardware: dry readings in the 800s, wet mid-400s to low 500s
 - Repo cloned on the Pi at `~/rhizome`; wired-plant venv at `hub/wired-plant/.venv` (created with `--system-site-packages`)
 - Not done yet: real `config.yaml` + `~/.config/rhizome/mqtt.env`, `wired_plant.py` against the broker, the systemd service, Docker, Home Assistant
 
-**Repo:** https://github.com/romanganchin/rhizome (public), GitHub Pages blog at https://romanganchin.github.io/rhizome/ (Phase 1 posts, parts 1–3, still in `docs/_drafts/`).
+**Repo:** https://github.com/romanganchin/rhizome (public), GitHub Pages blog at https://romanganchin.github.io/rhizome/ (v0 posts, parts 1–3, still in `docs/_drafts/`).
 
-**ROS 2 dev environment (Mac):** Ubuntu 24.04 ARM64 VM in UTM (QEMU, 8 GB, 6 cores, bridged on `en0`, display card `virtio-gpu-pci`), ROS 2 Jazzy desktop installed, turtlesim working. ROS 2 work is out of scope for this repo until Phase 2.
+**ROS 2 dev environment (Mac):** Ubuntu 24.04 ARM64 VM in UTM (QEMU, 8 GB, 6 cores, bridged on `en0`, display card `virtio-gpu-pci`), ROS 2 Jazzy desktop installed, turtlesim working. ROS 2 work is out of scope for this repo until v1.
 
 **Parts on hand**
 - 3x ELEGOO ESP32 dev boards: classic ESP-WROOM-32, 30-pin, USB-C, CP2102 USB-serial, headers pre-soldered
@@ -104,6 +104,6 @@ rhizome/
 ├── nodes/esphome/        plant-node.yaml (template w/ substitutions), secrets.example.yaml, README.md
 └── docs/                 GitHub Pages (Jekyll) blog
     ├── _config.yml, index.md, about.md
-    ├── _drafts/          phase-1-part-{1,2,3}-*.md (one blog series per phase)
+    ├── _drafts/          v0-part-{1,2,3}-*.md (one blog series per version)
     └── assets/           images/
 ```

@@ -1,8 +1,8 @@
-# Blog series, one per project phase. Posts join one with front matter:
-#   series: phase-1
+# Blog series, one per project version. Posts join one with front matter:
+#   series: v0
 #   part: 2
-phase-1:
-  title: "Phase 1: Sensing"
+v0:
+  title: "v0: Sensing"
   parts:
     - Design
     - Wired setup

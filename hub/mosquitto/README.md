@@ -95,7 +95,7 @@ mosquitto_pub -h localhost -u rhizome -P "$MQTT_PASS" -t 'rhizome/plant/test/moi
 
 Terminal 1 should print `rhizome/plant/test/moisture 42`.
 
-Then repeat both from the Mac with `-h 10.0.1.168` (or `-h rhizome-hub.local`)
+Then repeat both from the Mac with `-h 192.168.1.50` (or `-h rhizome-hub.local`)
 to prove the broker is reachable over the network, not just from the Pi itself.
 
 ![mosquitto_pub and mosquitto_sub working](../../docs/assets/images/pub_sub_works.png)
@@ -105,7 +105,7 @@ to prove the broker is reachable over the network, not just from the Pi itself.
 - **macOS Local Network permission.** Since macOS Sequoia, apps need
   permission to talk to devices on your LAN (System Settings → Privacy &
   Security → Local Network). If an app isn't allowed, connections to
-  `10.0.1.168` fail with errors like `No route to host` even though the Pi is
+  `192.168.1.50` fail with errors like `No route to host` even though the Pi is
   up. Terminal works once allowed. In this project the code editor is
   *deliberately* left blocked, so anything that touches the Pi or the broker
   is run from Terminal.

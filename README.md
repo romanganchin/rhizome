@@ -1,6 +1,6 @@
 # Rhizome
 
-**An autonomous plant-care robot, built in phases.** Soil sensors report to a
+**An autonomous plant-care robot, built in versions.** Soil sensors report to a
 Raspberry Pi hub over MQTT. Later, a ROS2 rover written in C++ reads the same
 topics, drives to the thirsty plant and waters it.
 
@@ -8,14 +8,14 @@ topics, drives to the thirsty plant and waters it.
 
 ## Roadmap
 
-| Phase | What | Status |
+| Version | What | Status |
 |---|---|---|
-| **1. Sensing** | Moisture sensors → ESP32 nodes → MQTT → Raspberry Pi hub → Home Assistant dashboard and phone alerts | ✅ working, write-up in progress |
-| 2. Mobility | Waveshare UGV02 base with an RPLIDAR and its own Pi 5 (the hub stays put). C++ ROS2 Jazzy driver, SLAM map, Nav2 drives to a plant. A C++ bridge brings the plant topics into ROS2. Ends with a dry-run watering visit: the robot checks the plant's moisture and logs what it would pump (mock pump) | next |
-| 3. Watering | 12 V peristaltic pump and a 1–1.5 L reservoir ride on the robot, with a fixed nozzle boom, replacing Phase 2's mock pump. Closed-loop dosing: pump, soak, re-read the soil, stop at the target or a safety limit | planned |
-| 4. Manipulation | A 4-DOF arm replaces the boom so every plant is reachable, with a wrist camera and a vision model (Gemini) to line the nozzle up over each pot | planned |
+| **v0: Sensing** | Moisture sensors → ESP32 nodes → MQTT → Raspberry Pi hub → Home Assistant dashboard and phone alerts. End result: the sensors collect data and send me a notification, and I'm the robot that waters the plants | ✅ working, write-up in progress |
+| v1: Mobility | Waveshare UGV02 base with an RPLIDAR and its own Pi 5 (the hub stays put). C++ ROS2 Jazzy driver, SLAM map, Nav2 drives to a plant. A C++ bridge brings the plant topics into ROS2. Ends with a dry-run watering visit: the robot checks the plant's moisture and logs what it would pump (mock pump) | next |
+| v2: Watering | 12 V peristaltic pump and a 1–1.5 L reservoir ride on the robot, with a fixed nozzle boom, replacing v1's mock pump. Closed-loop dosing: pump, soak, re-read the soil, stop at the target or a safety limit | planned |
+| v3: Manipulation | A 4-DOF arm replaces the boom so every plant is reachable, with a wrist camera and a vision model (Gemini) to line the nozzle up over each pot | planned |
 
-## Architecture (Phase 1)
+## Architecture (v0)
 
 ```mermaid
 flowchart LR
@@ -34,7 +34,7 @@ flowchart LR
     PY -- MQTT --> MQ
     ESP -- MQTT over Wi-Fi --> MQ
     HA --> PHONE[Phone alerts]
-    MQ -. Phase 2 .-> ROS[C++ ROS2 bridge<br/>on the robot]
+    MQ -. v1 .-> ROS[C++ ROS2 bridge<br/>on the robot]
 ```
 
 The first plant was wired through an MCP3008 on the Pi as a test, then moved
