@@ -117,7 +117,7 @@ own Pi 5, driven by ROS2 code I write in C++. It reads these same topics
 through a C++ bridge node, so the sensors don't change at all. The goal for
 the first v1 post is a short clip of it driving itself to a thirsty plant, checking the
 soil, and doing a dry run of watering it, with a pretend pump standing in for
-the real one until v2. 
+the real one. 
 
 ## References
 

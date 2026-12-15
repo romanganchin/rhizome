@@ -90,6 +90,41 @@ Sensor VCC → + rail (3.3V), GND → − rail.
 - **Mosquitto 2.x** listens on localhost only by default. The config needs `listener 1883`, `allow_anonymous false` and `password_file`.
 - Keep files small and readable, with comments that explain *why*. Prefer the standard library plus a few well-known dependencies.
 
+## AI disclosure in blog posts
+
+The blog is transparent about AI help. Every post ends with `{% include ai-note.html %}` as its last line, below References, which links to the `/ai/` page (`docs/ai.md`).
+- Wrap any passage an agent drafts in a dotted-underline `<span>` followed by `<sup>[AI]</sup>` (copy the exact markup from an existing post). When an agent rewords the author's own idea, don't mark it inline; add it to the "Reworded by AI" list at the bottom of the post, below the AI note.
+- One marker per block: if several sentences or list items in a row are AI-written, underline them all and put a single marker at the end.
+- Grammar fixes alone don't get a marker; the /ai/ page covers them.
+- Never remove or downgrade a marker without the author's say-so.
+
+## Security and privacy checks (before every commit or publish)
+
+The repo and the blog are public. Run through this list before committing, and again before moving a post from `_drafts/` to `_posts/`.
+
+**Secrets**
+- Never commit passwords, tokens or keys. These files hold real values and must stay gitignored: Mosquitto `passwd`, ESPHome `secrets.yaml`, `hub/wired-plant/config.yaml`, `~/.config/rhizome/mqtt.env`, any `*.env`. Commit `*.example` versions with placeholders instead.
+- Before committing, read `git status` and `git diff --cached`, and search the staged changes for words like `password`, `pass`, `token`, `key`, `secret`. A variable name like `$MQTT_PASS` is fine; a value is not.
+- Commands in docs and posts use environment variables (`-P "$MQTT_PASS"`), never a typed-in password.
+
+**Network details**
+- Docs, posts and screenshots use **stand-in addresses**: Pi `192.168.1.50`, Mac `192.168.1.51`, network `192.168.1.0/24`, router `192.168.1.1`. The real addresses live only in gitignored files.
+- Never publish the home's **public** IP address.
+- Never suggest port-forwarding 1883 (MQTT) or 8123 (Home Assistant) on the router. Both stay reachable only inside the home network.
+
+**Images and video**
+- Look at every image before it is committed, not just its file name. Terminal screenshots can show addresses (for example SSH's "Last login … from <IP>" line), usernames or tokens. Phone screenshots can show notifications. Photos can show mail, screens, reflections or a window view that gives away the location.
+- Strip metadata (EXIF, GPS) and resize with `tools/webify-images.sh`. Camera originals (`IMG_*`, `*.HEIC`, `*.MOV`, `raw/`) are gitignored and never committed.
+
+**Personal information**
+- Git commits use the GitHub no-reply address `16828117+romanganchin@users.noreply.github.com`, not a personal email, and the GitHub account has "Keep my email addresses private" and "Block command line pushes that expose my email" turned on. Never put a placeholder ID in that address: GitHub links commits by the number, and a wrong one credits someone else's account.
+- Device names stay generic in committed files. For example, the phone alert uses the placeholder `notify.mobile_app_YOUR_PHONE`.
+- When adding prices from receipts, copy only item names and prices. Leave out order numbers, addresses and delivery details.
+
+**If something sensitive was already committed**
+- Deleting it in a new commit does not remove it from git history. First change the secret (a new password, say), then remove it from history with `git filter-repo`, force-push, and reset the Pi's clone with `git fetch && git reset --hard origin/main`.
+- Private home addresses (`10.x`, `192.168.x`) in old commits are harmless and not worth rewriting history for.
+
 ## Target repo layout
 
 ```
@@ -104,6 +139,6 @@ rhizome/
 ├── nodes/esphome/        plant-node.yaml (template w/ substitutions), secrets.example.yaml, README.md
 └── docs/                 GitHub Pages (Jekyll) blog
     ├── _config.yml, index.md, about.md
-    ├── _drafts/          v0-part-{1,2,3}-*.md (one blog series per version)
+    ├── _drafts/          v0_part1.md, v0_part2.md, ... (one blog series per version)
     └── assets/           images/
 ```

@@ -16,3 +16,7 @@ markdown: kramdown
 
 # GitHub Pages ships minima 2.5, which reads this key for the footer link.
 github_username: romanganchin
+
+# Visitor counts (https://www.goatcounter.com). Put your GoatCounter code here,
+# e.g. "rhizome" for rhizome.goatcounter.com. Empty = no counting.
+goatcounter: "rhizome"
