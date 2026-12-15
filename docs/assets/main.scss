@@ -1,0 +1,23 @@
+---
+# Only the main Sass file needs front matter (the dashes are enough)
+---
+
+@import "minima";
+
+// Phone fixes: long URLs (like in References) and wide tables were making
+// pages wider than the screen, so iPhone Safari zoomed the whole page out.
+.post-content a,
+.post-content li,
+.post-content p {
+  overflow-wrap: anywhere;
+}
+
+.post-content table {
+  display: block;
+  overflow-x: auto;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+}
